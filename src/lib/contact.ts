@@ -10,10 +10,22 @@ export type ContactFormErrors = Partial<Record<'name' | 'email' | 'subject' | 'm
 
 export type ContactSubmitResult =
   | { ok: true; mode: 'api' }
-  | { ok: true; mode: 'mailto'; href: string }
-  | { ok: false; mode: 'api' | 'spam'; error: string };
+  | { ok: false; mode: 'api' | 'spam' | 'activation'; error: string; fallbackHref?: string };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export const DEFAULT_FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/lakshayaneja2@gmail.com';
+
+export function resolveContactEndpoint(): string {
+  const explicit = import.meta.env.VITE_CONTACT_FORM_ENDPOINT?.trim();
+  if (explicit) return explicit;
+
+  const web3Key = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+  if (web3Key) return 'https://api.web3forms.com/submit';
+
+  // Free, zero-backend, zero-key direct email delivery to lakshayaneja2@gmail.com
+  return DEFAULT_FORMSUBMIT_ENDPOINT;
+}
 
 export function validateContactForm(values: ContactFormValues): ContactFormErrors {
   const errors: ContactFormErrors = {};
@@ -43,78 +55,101 @@ export function buildMailtoHref(toEmail: string, values: ContactFormValues): str
   const subject = values.subject.trim();
   const message = values.message.trim();
 
-  const body = [
-    message,
-    '',
-    '—',
-    `From: ${name}`,
-    `Reply-To: ${senderEmail}`,
-  ].join('\n');
-
-  const params = new URLSearchParams({
-    subject,
-    body,
-  });
-
-  // URLSearchParams encodes spaces as '+'; mailto clients prefer '%20'.
+  const body = [message, '', '—', `From: ${name}`, `Reply-To: ${senderEmail}`].join('\n');
+  const params = new URLSearchParams({ subject, body });
   return `mailto:${toEmail}?${params.toString().replace(/\+/g, '%20')}`;
+}
+
+export function buildContactPayload(values: ContactFormValues, endpoint: string): Record<string, string> {
+  const name = values.name.trim();
+  const email = values.email.trim();
+  const subject = values.subject.trim();
+  const message = values.message.trim();
+
+  if (endpoint.includes('formsubmit.co')) {
+    return {
+      name,
+      email,
+      _replyto: email,
+      _subject: `[Portfolio] ${subject}`,
+      message,
+      _template: 'table',
+      _captcha: 'false',
+      _honey: '',
+    };
+  }
+
+  const payload: Record<string, string> = {
+    name,
+    email,
+    replyto: email,
+    subject,
+    message,
+    from_name: name,
+  };
+
+  if (endpoint.includes('api.web3forms.com')) {
+    const web3Key =
+      typeof import.meta !== 'undefined' ? import.meta.env?.VITE_WEB3FORMS_ACCESS_KEY?.trim() : '';
+    if (web3Key) payload.access_key = web3Key;
+  }
+
+  return payload;
 }
 
 export async function submitContactForm(
   values: ContactFormValues,
   toEmail: string,
   endpoint?: string,
-  timeoutMs = 8000
+  timeoutMs = 10000
 ): Promise<ContactSubmitResult> {
   // Silent honeypot check for automated spam bots
   if (values.botcheck && values.botcheck.trim().length > 0) {
     return { ok: false, mode: 'spam', error: 'Submission blocked.' };
   }
 
-  const trimmedEndpoint = endpoint?.trim();
-  if (!trimmedEndpoint) {
-    return {
-      ok: true,
-      mode: 'mailto',
-      href: buildMailtoHref(toEmail, values),
-    };
-  }
-
+  const targetEndpoint = endpoint?.trim() || DEFAULT_FORMSUBMIT_ENDPOINT;
+  const fallbackHref = buildMailtoHref(toEmail, values);
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const isWeb3Forms = trimmedEndpoint.includes('api.web3forms.com');
-    const web3Key = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
-
-    const payload: Record<string, string> = {
-      name: values.name.trim(),
-      email: values.email.trim(),
-      replyto: values.email.trim(),
-      subject: values.subject.trim(),
-      message: values.message.trim(),
-      from_name: values.name.trim(),
-    };
-
-    if (isWeb3Forms && web3Key) {
-      payload.access_key = web3Key;
-    }
-
-    const response = await fetch(trimmedEndpoint, {
+    const response = await fetch(targetEndpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(buildContactPayload(values, targetEndpoint)),
       signal: controller.signal,
     });
 
-    if (!response.ok) {
+    let body: { success?: boolean | string; message?: string } = {};
+    try {
+      body = (await response.json()) as { success?: boolean | string; message?: string };
+    } catch {
+      body = {};
+    }
+
+    const msg = typeof body.message === 'string' ? body.message : '';
+
+    // FormSubmit sends a one-time activation email to the inbox owner on the very first submission
+    if (msg.toLowerCase().includes('activation') || msg.toLowerCase().includes('confirm your email')) {
+      return {
+        ok: false,
+        mode: 'activation',
+        error:
+          'Almost ready! FormSubmit just sent a one-time activation link to Lakshay’s email. Once activated, messages deliver straight here automatically.',
+        fallbackHref,
+      };
+    }
+
+    if (!response.ok || body.success === false || body.success === 'false') {
       return {
         ok: false,
         mode: 'api',
-        error: 'Could not send right now. Please try again or email directly.',
+        error: 'Could not deliver right now. Please try again or use direct email below.',
+        fallbackHref,
       };
     }
 
@@ -123,7 +158,8 @@ export async function submitContactForm(
     return {
       ok: false,
       mode: 'api',
-      error: 'Network error while sending. Please try again or email directly.',
+      error: 'Network issue prevented sending. Try again or use direct email below.',
+      fallbackHref,
     };
   } finally {
     window.clearTimeout(timer);

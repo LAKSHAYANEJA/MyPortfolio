@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { LanceChat } from './components/LanceChat';
+import { ReferrerBanner } from './components/ReferrerBanner';
 import { initAnalytics } from './lib/analytics';
 import { SiteFooter } from './layouts/SiteFooter';
 import { SiteHeader } from './layouts/SiteHeader';
@@ -35,6 +37,8 @@ export default function App() {
       </main>
 
       <SiteFooter />
+      <ReferrerBanner />
+      <LanceChat />
     </MotionConfig>
   );
 }

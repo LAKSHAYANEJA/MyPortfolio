@@ -12,6 +12,7 @@ import { SITE } from '../data/site';
 import { trackEvent } from '../lib/analytics';
 import {
   buildMailtoHref,
+  resolveContactEndpoint,
   submitContactForm,
   validateContactForm,
   type ContactFormErrors,
@@ -26,21 +27,17 @@ const INITIAL_VALUES: ContactFormValues = {
   botcheck: '',
 };
 
-const CONTACT_ENDPOINT =
-  import.meta.env.VITE_CONTACT_FORM_ENDPOINT?.trim() ||
-  (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim()
-    ? 'https://api.web3forms.com/submit'
-    : '');
+const CONTACT_ENDPOINT = resolveContactEndpoint();
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<ContactFormErrors>({});
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'mailto' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
+  const [fallbackHref, setFallbackHref] = useState('');
 
   const formId = useId();
-  const isDirectEnabled = Boolean(CONTACT_ENDPOINT);
 
   const handleCopy = async () => {
     try {
@@ -49,7 +46,7 @@ export function ContactSection() {
       trackEvent('email_copy', { location: 'contact' });
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
-      // Clipboard API unavailable — leave mailto link as primary action
+      // Clipboard API unavailable — leave direct email link as primary action
     }
   };
 
@@ -62,9 +59,10 @@ export function ContactSection() {
         return next;
       });
     }
-    if (status === 'sent' || status === 'mailto' || status === 'error') {
+    if (status === 'sent' || status === 'error') {
       setStatus('idle');
       setStatusMessage('');
+      setFallbackHref('');
     }
   };
 
@@ -82,38 +80,25 @@ export function ContactSection() {
     setErrors({});
     setStatus('submitting');
     setStatusMessage('');
+    setFallbackHref('');
 
     const result = await submitContactForm(values, SITE.email, CONTACT_ENDPOINT);
 
-    if (result.ok && result.mode === 'api') {
+    if (result.ok) {
       setStatus('sent');
-      setStatusMessage(`Message sent! It will arrive at ${SITE.email} shortly.`);
+      setStatusMessage(
+        `Sent! Your message is on its way straight to Lakshay (${SITE.email}). No email app needed. 📬✅`
+      );
       setValues(INITIAL_VALUES);
       trackEvent('contact_form_submit', { mode: 'api', status: 'success' });
       return;
     }
 
-    if (result.ok && result.mode === 'mailto') {
-      setStatus('mailto');
-      setStatusMessage(
-        `Opened your email app with this message addressed to ${SITE.email}. Press send there to deliver it.`
-      );
-      trackEvent('contact_form_submit', { mode: 'mailto', status: 'fallback' });
-      window.location.href = result.href;
-      return;
-    }
-
     setStatus('error');
     setStatusMessage(result.error);
-    trackEvent('contact_form_submit', { mode: 'api', status: 'error' });
+    setFallbackHref(result.fallbackHref || buildMailtoHref(SITE.email, values));
+    trackEvent('contact_form_submit', { mode: 'api', status: result.mode });
   };
-
-  const fallbackMailto = buildMailtoHref(SITE.email, {
-    name: values.name || 'Visitor',
-    email: values.email || '',
-    subject: values.subject || 'Portfolio Inquiry',
-    message: values.message || '',
-  });
 
   const inputClass =
     'mt-1.5 block w-full rounded-md border border-contact-line bg-contact-bg px-3.5 py-2.5 text-sm text-contact-ink placeholder:text-contact-muted/60 transition-colors focus:border-[#63c5c9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#63c5c9]/40';
@@ -136,9 +121,14 @@ export function ContactSection() {
             <h2 className="text-3xl font-semibold tracking-[-0.03em] text-contact-ink sm:text-4xl text-balance">
               Let’s talk about engineering, products, or collaboration.
             </h2>
+
+            <p className="mt-4 inline-flex items-center gap-2 rounded-md border border-contact-line bg-white/[0.04] px-3.5 py-2 text-sm font-medium text-contact-ink">
+              <span>Still doubts on me? Just drop a mail. We talk! 🤝📬</span>
+            </p>
+
             <p className="mt-4 text-base leading-relaxed text-contact-muted">
-              Send a message using the form, or reach out directly by email. You can also explore my
-              code on GitHub or connect on LinkedIn.
+              Type your message in the form and hit send — it goes straight to my inbox without
+              leaving this page.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-2.5">
@@ -227,7 +217,7 @@ export function ContactSection() {
             </ul>
           </div>
 
-          {/* Right column: message form */}
+          {/* Right column: direct-send message form */}
           <div className="lg:col-span-7">
             <form
               onSubmit={handleSubmit}
@@ -243,7 +233,7 @@ export function ContactSection() {
                   Send a message
                 </h3>
                 <span className="font-mono text-[11px] text-contact-muted">
-                  {isDirectEnabled ? 'Direct inbox delivery' : 'Via your email app'}
+                  Direct inbox delivery · No redirect
                 </span>
               </div>
 
@@ -283,10 +273,7 @@ export function ContactSection() {
                     className={`${inputClass} ${errors.name ? 'border-amber-400' : ''}`}
                   />
                   {errors.name && (
-                    <p
-                      id={`${formId}-name-error`}
-                      className="mt-1.5 text-xs text-amber-300"
-                    >
+                    <p id={`${formId}-name-error`} className="mt-1.5 text-xs text-amber-300">
                       {errors.name}
                     </p>
                   )}
@@ -313,10 +300,7 @@ export function ContactSection() {
                     className={`${inputClass} ${errors.email ? 'border-amber-400' : ''}`}
                   />
                   {errors.email && (
-                    <p
-                      id={`${formId}-email-error`}
-                      className="mt-1.5 text-xs text-amber-300"
-                    >
+                    <p id={`${formId}-email-error`} className="mt-1.5 text-xs text-amber-300">
                       {errors.email}
                     </p>
                   )}
@@ -343,10 +327,7 @@ export function ContactSection() {
                   className={`${inputClass} ${errors.subject ? 'border-amber-400' : ''}`}
                 />
                 {errors.subject && (
-                  <p
-                    id={`${formId}-subject-error`}
-                    className="mt-1.5 text-xs text-amber-300"
-                  >
+                  <p id={`${formId}-subject-error`} className="mt-1.5 text-xs text-amber-300">
                     {errors.subject}
                   </p>
                 )}
@@ -372,10 +353,7 @@ export function ContactSection() {
                   className={`${inputClass} resize-y ${errors.message ? 'border-amber-400' : ''}`}
                 />
                 {errors.message && (
-                  <p
-                    id={`${formId}-message-error`}
-                    className="mt-1.5 text-xs text-amber-300"
-                  >
+                  <p id={`${formId}-message-error`} className="mt-1.5 text-xs text-amber-300">
                     {errors.message}
                   </p>
                 )}
@@ -388,19 +366,11 @@ export function ContactSection() {
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-contact-ink px-5 py-2.5 text-sm font-medium text-contact-bg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
-                  <span>
-                    {status === 'submitting'
-                      ? 'Sending…'
-                      : isDirectEnabled
-                        ? 'Send message'
-                        : 'Prepare email'}
-                  </span>
+                  <span>{status === 'submitting' ? 'Sending…' : 'Send message'}</span>
                 </button>
 
                 <p className="text-xs text-contact-muted">
-                  {isDirectEnabled
-                    ? 'Sent directly to my inbox with your email as Reply-To.'
-                    : 'Opens a pre-filled draft in your email app (no fake submission).'}
+                  Sent directly to my inbox with your email as Reply-To.
                 </p>
               </div>
 
@@ -410,20 +380,20 @@ export function ContactSection() {
                     {statusMessage}
                   </p>
                 )}
-                {status === 'mailto' && (
-                  <p className="rounded-md border border-contact-line bg-contact-bg px-4 py-3 text-sm text-contact-ink">
-                    {statusMessage}{' '}
-                    <a
-                      href={fallbackMailto}
-                      className="underline underline-offset-4 hover:text-contact-muted"
-                    >
-                      Open draft again
-                    </a>
-                  </p>
-                )}
                 {status === 'error' && statusMessage && (
                   <p className="rounded-md border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
                     {statusMessage}
+                    {fallbackHref && (
+                      <>
+                        {' '}
+                        <a
+                          href={fallbackHref}
+                          className="underline underline-offset-4 hover:text-contact-ink"
+                        >
+                          Open email app instead
+                        </a>
+                      </>
+                    )}
                   </p>
                 )}
               </div>
