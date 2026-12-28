@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lakshay Aneja">
+  <style>
+    rect { fill: #141413; }
+    text { fill: #FAF9F6; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #F2F0EB; }
+      text { fill: #141413; }
+    }
+  </style>
+  <rect width="64" height="64" rx="12" />
+  <text
+    x="50%"
+    y="54%"
+    text-anchor="middle"
+    dominant-baseline="middle"
+    font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    font-size="26"
+    font-weight="600"
+    letter-spacing="-1"
+  >LA</text>
+</svg>

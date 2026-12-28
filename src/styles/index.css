@@ -1,0 +1,374 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-bg: var(--surface-bg);
+  --color-card: var(--surface-card);
+  --color-subtle: var(--surface-subtle);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--brand-accent);
+  --color-accent-soft: var(--brand-accent-soft);
+  --color-accent-ink: var(--brand-accent-ink);
+  --color-contact-bg: var(--contact-surface);
+  --color-contact-ink: var(--contact-text);
+  --color-contact-muted: var(--contact-text-muted);
+  --color-contact-line: var(--contact-border);
+}
+
+:root {
+  color-scheme: light dark;
+
+  --bg-light: #faf9f6;
+  --bg-dark: #111110;
+  --card-light: #ffffff;
+  --card-dark: #181816;
+  --subtle-light: #f2efe9;
+  --subtle-dark: #20201d;
+
+  --ink-light: #141413;
+  --ink-dark: #f2f0eb;
+  --ink-secondary-light: #474642;
+  --ink-secondary-dark: #bcb8b0;
+  --ink-muted-light: #636059;
+  --ink-muted-dark: #97938b;
+
+  --line-light: #e3dfd7;
+  --line-dark: #2a2926;
+  --line-strong-light: #c9c3b8;
+  --line-strong-dark: #3e3d38;
+
+  /* Single restrained editorial accent: Deep Oxford Teal */
+  --accent-light: #0f5257;
+  --accent-dark: #63c5c9;
+  --accent-soft-light: #e7f0f0;
+  --accent-soft-dark: #162a2c;
+  --accent-ink-light: #faf9f6;
+  --accent-ink-dark: #0e1717;
+
+  /* High-contrast closing contact band */
+  --contact-bg-light: #141413;
+  --contact-bg-dark: #1a1a18;
+  --contact-ink-light: #faf9f6;
+  --contact-ink-dark: #f2f0eb;
+  --contact-muted-light: #b8b3aa;
+  --contact-muted-dark: #a6a29a;
+  --contact-line-light: #2c2b28;
+  --contact-line-dark: #32312d;
+
+  /* Fallbacks before @supports (color: light-dark(...)) */
+  --surface-bg: var(--bg-light);
+  --surface-card: var(--card-light);
+  --surface-subtle: var(--subtle-light);
+  --text-primary: var(--ink-light);
+  --text-secondary: var(--ink-secondary-light);
+  --text-muted: var(--ink-muted-light);
+  --border-subtle: var(--line-light);
+  --border-strong: var(--line-strong-light);
+  --brand-accent: var(--accent-light);
+  --brand-accent-soft: var(--accent-soft-light);
+  --brand-accent-ink: var(--accent-ink-light);
+  --contact-surface: var(--contact-bg-light);
+  --contact-text: var(--contact-ink-light);
+  --contact-text-muted: var(--contact-muted-light);
+  --contact-border: var(--contact-line-light);
+
+  --scrollbar-thumb-light: #b8b2a7;
+  --scrollbar-thumb-dark: #4a4842;
+  --scrollbar-track-light: #f2efe9;
+  --scrollbar-track-dark: #181816;
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-bg: var(--bg-dark);
+    --surface-card: var(--card-dark);
+    --surface-subtle: var(--subtle-dark);
+    --text-primary: var(--ink-dark);
+    --text-secondary: var(--ink-secondary-dark);
+    --text-muted: var(--ink-muted-dark);
+    --border-subtle: var(--line-dark);
+    --border-strong: var(--line-strong-dark);
+    --brand-accent: var(--accent-dark);
+    --brand-accent-soft: var(--accent-soft-dark);
+    --brand-accent-ink: var(--accent-ink-dark);
+    --contact-surface: var(--contact-bg-dark);
+    --contact-text: var(--contact-ink-dark);
+    --contact-text-muted: var(--contact-muted-dark);
+    --contact-border: var(--contact-line-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+  }
+}
+
+/* Map manual <meta name="color-scheme"> override back to :root */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --surface-bg: var(--bg-dark);
+  --surface-card: var(--card-dark);
+  --surface-subtle: var(--subtle-dark);
+  --text-primary: var(--ink-dark);
+  --text-secondary: var(--ink-secondary-dark);
+  --text-muted: var(--ink-muted-dark);
+  --border-subtle: var(--line-dark);
+  --border-strong: var(--line-strong-dark);
+  --brand-accent: var(--accent-dark);
+  --brand-accent-soft: var(--accent-soft-dark);
+  --brand-accent-ink: var(--accent-ink-dark);
+  --contact-surface: var(--contact-bg-dark);
+  --contact-text: var(--contact-ink-dark);
+  --contact-text-muted: var(--contact-muted-dark);
+  --contact-border: var(--contact-line-dark);
+  --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  --scrollbar-track: var(--scrollbar-track-dark);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --surface-bg: var(--bg-light);
+  --surface-card: var(--card-light);
+  --surface-subtle: var(--subtle-light);
+  --text-primary: var(--ink-light);
+  --text-secondary: var(--ink-secondary-light);
+  --text-muted: var(--ink-muted-light);
+  --border-subtle: var(--line-light);
+  --border-strong: var(--line-strong-light);
+  --brand-accent: var(--accent-light);
+  --brand-accent-soft: var(--accent-soft-light);
+  --brand-accent-ink: var(--accent-ink-light);
+  --contact-surface: var(--contact-bg-light);
+  --contact-text: var(--contact-ink-light);
+  --contact-text-muted: var(--contact-muted-light);
+  --contact-border: var(--contact-line-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --surface-bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface-card: light-dark(var(--card-light), var(--card-dark));
+    --surface-subtle: light-dark(var(--subtle-light), var(--subtle-dark));
+    --text-primary: light-dark(var(--ink-light), var(--ink-dark));
+    --text-secondary: light-dark(var(--ink-secondary-light), var(--ink-secondary-dark));
+    --text-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --border-subtle: light-dark(var(--line-light), var(--line-dark));
+    --border-strong: light-dark(var(--line-strong-light), var(--line-strong-dark));
+    --brand-accent: light-dark(var(--accent-light), var(--accent-dark));
+    --brand-accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --brand-accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+    --contact-surface: light-dark(var(--contact-bg-light), var(--contact-bg-dark));
+    --contact-text: light-dark(var(--contact-ink-light), var(--contact-ink-dark));
+    --contact-text-muted: light-dark(var(--contact-muted-light), var(--contact-muted-dark));
+    --contact-border: light-dark(var(--contact-line-light), var(--contact-line-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+    --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+  }
+}
+
+/* Base rules */
+@layer base {
+  html {
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-padding-top: 5.5rem;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--brand-accent-soft);
+    color: var(--text-primary);
+  }
+
+  :where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  section[id]:focus {
+    outline: none;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* Visually hidden utility (accessible, reveals on focus for skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.375rem;
+  background-color: var(--text-primary);
+  color: var(--surface-bg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Theme icon visibility purely via CSS (no flash before JS hydrates) */
+.theme-icon-sun {
+  display: none;
+}
+.theme-icon-moon {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-sun {
+    display: block;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-moon {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-sun {
+  display: block;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-moon {
+  display: none;
+}
+
+/* Scrollspy active navigation link (driven by single source of truth in useScrollSpy) */
+.primary-nav-links a[aria-current="true"] {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.primary-nav-links a[aria-current="true"]::after {
+  transform: scaleX(1);
+}
+
+.primary-nav-links a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  height: 1.5px;
+  background-color: var(--brand-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .primary-nav-links a::after {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Native <details> Case Study accordion with progressive disclosure animation */
+.case-study-details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.case-study-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.case-study-details > summary .case-study-chevron {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.case-study-details[open] > summary .case-study-chevron {
+  transform: rotate(180deg);
+}
+
+.case-study-details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.case-study-details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .case-study-details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 320ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-study-details > summary .case-study-chevron {
+    transition: none;
+  }
+}
+
+/* Tabular numbers for indices, dates, and verified metrics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Forced colors (Windows High Contrast) safety */
+@media (forced-colors: active) {
+  .primary-nav-links a[aria-current="true"]::after {
+    background-color: Highlight;
+  }
+}
+
+/* Subtle editorial grid pattern used only inside unpopulated screenshot placeholders */
+.placeholder-grid {
+  background-image: linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 28px 28px;
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Lakshay Aneja — Software Engineer">
+  <rect width="1200" height="630" fill="#FAF9F6" />
+  <line x1="80" y1="110" x2="1120" y2="110" stroke="#E4E0D8" stroke-width="2" />
+  <text x="80" y="88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#0F5257" letter-spacing="3">SOFTWARE ENGINEER · CHANDIGARH, INDIA</text>
+  <text x="80" y="290" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="88" font-weight="600" fill="#141413" letter-spacing="-3">Lakshay Aneja</text>
+  <text x="80" y="370" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="34" font-weight="400" fill="#4A4945" letter-spacing="-0.5">I build software that turns ideas into working products.</text>
+  <line x1="80" y1="510" x2="1120" y2="510" stroke="#E4E0D8" stroke-width="2" />
+  <text x="80" y="555" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#66635D">VERB STUDIO · BELL2BITE · FULL-STACK &amp; BACKEND SYSTEMS</text>
+</svg>

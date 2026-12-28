@@ -1,0 +1,47 @@
+name: Sync LeetCode Stats
+
+on:
+  schedule:
+    # Checks every 6 hours (UTC). Only commits when solved count or rating changes.
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: leetcode-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Check & Update LeetCode Stats
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Fetch and compare LeetCode stats
+        run: node scripts/sync-leetcode.mjs
+        env:
+          LEETCODE_USERNAME: lakshayaneja
+
+      - name: Commit updated stats (triggers atomic Cloudflare Pages deploy)
+        run: |
+          if git diff --quiet src/data/leetcode-stats.json; then
+            echo "No LeetCode stats change detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/leetcode-stats.json
+          git commit -m "chore(stats): update LeetCode milestones and rating"
+          git push origin main

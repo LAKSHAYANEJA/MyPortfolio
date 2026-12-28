@@ -1,0 +1,7 @@
+name = "lakshay-leetcode-stats"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+LEETCODE_USERNAME = "lakshayaneja"
+ALLOWED_ORIGIN = "*"
