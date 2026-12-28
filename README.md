@@ -82,7 +82,7 @@ git push -u origin main
    - `VITE_WEB3FORMS_ACCESS_KEY` or `VITE_CONTACT_FORM_ENDPOINT` (enables direct inbox delivery)
    - `VITE_UMAMI_WEBSITE_ID` (enables UTM + outbound event analytics)
    - `VITE_LEETCODE_STATS_URL` (optional edge-cached live LeetCode Worker)
-5. Deploy. `public/_redirects` and `public/_headers` are already included for SPA fallback and clean security/caching headers.
+5. Deploy. `wrangler.jsonc` handles SPA routing (`not_found_handling: "single-page-application"`) and `public/_headers` sets security/caching headers automatically. (No `_redirects` file is needed.)
 
 ### 3. GitHub Actions Workflows (Already Included)
 
